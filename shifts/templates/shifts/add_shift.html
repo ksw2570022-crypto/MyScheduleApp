@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}シフト登録{% endblock %}
+
+{% block content %}
+<h2>{{ view_title }}</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">登録する</button>
+</form>
+
+<p><a href="{% url 'shifts:calendar' %}">カレンダーに戻る</a></p>
+{% endblock %}

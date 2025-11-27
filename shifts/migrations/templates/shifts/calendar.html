@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}シフトカレンダー{% endblock %}
+
+{% block content %}
+<h2>{{ view_title }}</h2>
+
+<nav>
+    <a href="{% url 'shifts:calendar' %}?year={{ current_year }}&month={{ current_month|add:"-1" }}">←前月</a> |
+    <a href="{% url 'shifts:calendar' %}">今月</a> |
+    <a href="{% url 'shifts:calendar' %}?year={{ current_year }}&month={{ current_month|add:"1" }}">次月→</a>
+</nav>
+
+<a href="{% url other_calendar_url %}">{{ other_calendar_name }}</a>
+
+<hr>
+
+<h3>月間予想収入: **{{ monthly_income }}円**</h3>
+
+<h4>登録済みのシフト</h4>
+<table border="1">
+    <thead>
+        <tr>
+            <th>日付</th>
+            <th>場所</th>
+            <th>時間</th>
+            <th>予想収入</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if shifts %}
+            {% for shift in shifts %}
+                <tr>
+                    <td>{{ shift.date|date:"m/d(D)" }}</td>
+                    <td>{{ shift.location }}</td>
+                    <td>{{ shift.start_time|date:"H:i" }} ~ {{ shift.end_time|date:"H:i" }}</td>
+                    <td>{{ shift.estimated_income }}円</td>
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr><td colspan="4">今月のシフトはまだ登録されていません。</td></tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<p style="margin-top: 20px;">
+    <a href="{% url 'shifts:add_shift' %}">📅 新しいシフトを追加</a>
+</p>
+
+{% endblock %}

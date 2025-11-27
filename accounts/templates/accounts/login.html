@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}ログイン{% endblock %}
+
+{% block content %}
+<h2>ログイン</h2>
+<form method="post">
+    {% csrf_token %}
+    {# ログインフォームのフィールドを段落タグでレンダリング #}
+    {{ form.as_p }}
+    <button type="submit">ログイン</button>
+</form>
+{# サインアップページへのリンク #}
+<p>アカウントをお持ちでないですか？ <a href="{% url 'accounts:signup' %}">サインアップ</a></p>
+{% endblock %}

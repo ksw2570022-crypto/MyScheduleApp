@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    {# 子テンプレートで指定されない場合、デフォルトのタイトルを使用 #}
+    <title>{% block title %}My Shift Manager{% endblock %}</title> 
+    {# ここにCSSリンクなどを追加可能 #}
+</head>
+<body>
+    <header>
+        <h1>My Shift Manager</h1>
+{# ユーザーがログインしているかによってナビゲーションを切り替え #}
+{% if user.is_authenticated %}
+    <p>ログインしているユーザー: {{ user.username }}</p>
+    <nav>
+        <a href="{% url 'shifts:calendar' %}">シフトカレンダー</a> |
+        <a href="{% url 'payments:calendar' %}">支払いカレンダー</a> |
+        <a href="{% url 'accounts:contact' %}">お問い合わせ</a> |
+        {# ログアウトは直接実行せず、確認ページへ遷移 #}
+        <a href="{% url 'accounts:logout_confirm' %}">ログアウト</a> 
+    </nav>
+{% else %}
+    <nav>
+        <a href="{% url 'accounts:contact' %}">お問い合わせ</a> |
+        <a href="{% url 'accounts:login' %}">ログイン</a> |
+        <a href="{% url 'accounts:signup' %}">サインアップ</a>
+    </nav>
+{% endif %}
+        <hr>
+    </header>
+
+    <main>
+        {# 子テンプレートのコンテンツを挿入するブロック #}
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <hr>
+        <small>&copy; 2025 tasuku miyama</small>
+    </footer>
+</body>
+</html>

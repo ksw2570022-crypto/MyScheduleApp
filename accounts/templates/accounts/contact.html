@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}お問い合わせ{% endblock %}
+
+{% block content %}
+<h2>{{ view_title }}</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {% if user.is_authenticated %}
+        {# ログインユーザーの場合、ユーザー名を表示 #}
+        <p><strong>お問い合わせ元:</strong> {{ user.username }} 様</p>
+    {% else %}
+        {# 非ログインユーザーの場合、ゲストと表示 #}
+        <p><strong>お問い合わせ元:</strong> ゲスト</p>
+    {% endif %}
+
+    {# フォームの各フィールドを段落タグでレンダリング #}
+    {{ form.as_p }}
+
+    <button type="submit">送信する</button>
+</form>
+
+{% endblock %}

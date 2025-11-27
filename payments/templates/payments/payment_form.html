@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ view_title }}{% endblock %}
+
+{% block content %}
+<h2>{{ view_title }}</h2>
+
+{# 支払い修正フォーム #}
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit" class="btn btn-primary">保存</button>
+</form>
+
+{# 修正時（is_modifyがTrue）のみ削除ボタンを表示 #}
+{% if is_modify %}
+<hr>
+<h3>支払い削除</h3>
+{# 削除はPOSTリクエストで行うため、別のフォームを使用し、削除ビューへ送信 #}
+<form method="post" action="{% url 'payments:delete_payment' payment_id=payment_id %}" onsubmit="return confirm('本当にこの支払いを削除しますか？');">
+    {% csrf_token %}
+    <button type="submit" style="background-color: red; color: white; padding: 5px 10px; border: none; cursor: pointer;">この支払いを削除する</button>
+</form>
+{% endif %}
+
+<br>
+<a href="{% url 'payments:calendar' %}">カレンダーに戻る</a>
+{% endblock %}

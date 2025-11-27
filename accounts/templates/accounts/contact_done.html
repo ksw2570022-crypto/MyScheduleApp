@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}お問い合わせ完了{% endblock %}
+
+{% block content %}
+<h2>{{ view_title }}</h2>
+
+<p>お問い合わせいただきありがとうございます。</p>
+
+{# お問い合わせ後、シフトカレンダーに戻るリンクを提供 #}
+<p><a href="{% url 'shifts:calendar' %}">カレンダーに戻る</a></p>
+
+{% endblock %}

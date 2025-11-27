@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}シフトカレンダー{% endblock %}
+{% load shifts_extras %} {# 日付をキーにした辞書検索用カスタムタグをロード #}
+{% load humanize %}     {# intcommaフィルター（3桁区切り）を使用するためにロード #}
+
+{% block content %}
+<h2>{{ view_title }}</h2>
+
+<nav>
+    {# 前月・今月・次月へのナビゲーションリンク #}
+    <a href="{% url 'shifts:calendar' %}?year={{ prev_year }}&month={{ prev_month }}">←前月</a> |
+    <a href="{% url 'shifts:calendar' %}">今月へ</a> |
+    <a href="{% url 'shifts:calendar' %}?year={{ next_year }}&month={{ next_month }}">次月→</a>
+</nav>
+<br>
+{# 支払いカレンダーへの切り替えリンク #}
+<a href="{% url other_calendar_url %}">{{ other_calendar_name }}</a>
+
+<hr>
+
+{# サマリー表示 #}
+<div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; background-color: #f9f9f9;">
+    <h3>📊 {{ current_month }}月の予想収支</h3>
+
+    <p>
+        <strong>月間シフト予想収入:</strong>
+        {# シフトから計算された収入を表示（3桁区切り） #}
+        <span style="color: green;">¥ {{ monthly_income_shift_expected|default:"0"|intcomma }}</span> 
+        <small>(*シフトカレンダーから計算された合計額)</small>
+    </p>
+
+    <p>
+        <strong>月間支払い想定金額:</strong>
+        {# 支払い合計額を表示（3桁区切り） #}
+        <span style="color: red;">¥ {{ monthly_expense|default:"0"|intcomma }}</span> 
+        <small>(*支払いカレンダーから計算された合計額)</small>
+    </p>
+</div>
+
+{# カレンダー本体（テーブル構造） #}
+<table border="1" style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+    <tr>
+        <th>日</th>
+        <th>月</th>
+        <th>火</th>
+        <th>水</th>
+        <th>木</th>
+        <th>金</th>
+        <th>土</th>
+    </tr>
+    {% for week in month_calendar %}
+        <tr>
+            {% for day in week %}
+                {# カスタムタグで日付に対応するシフトリストを取得 #}
+                {% with shifts=shifts_by_date|get_item:day %}
+                <td style="height: 100px; vertical-align: top; padding: 5px; {% if not day.month == current_month %}background-color: #eee;{% endif %}">
+
+                    {# 日付の数字（日曜日/土曜日は色変更） #}
+                    <div style="font-weight: bold; margin-bottom: 5px; color: {% if forloop.counter0 == 0 %}red{% elif forloop.counter0 == 6 %}blue{% endif %};">
+                        {{ day.day }}
+                    </div>
+
+                    {# シフト情報と【変更ボタン】 #}
+                    {% for shift in shifts %}
+                        <div style="font-size: 0.8em; margin-bottom: 2px; padding: 2px; background-color: lightgreen; border-radius: 3px;">
+                            {# 勤務時間と勤務地を表示 #}
+                            {{ shift.start_time|date:"H:i" }}~{{ shift.end_time|date:"H:i" }} | {{ shift.location }}
+                            {# 【変更】ボタンをURLにシフトIDを渡して追加 #}
+                            <a href="{% url 'shifts:modify_shift' shift_id=shift.id %}" style="float: right; color: darkgreen; text-decoration: none; margin-left: 5px;">変更</a>
+                        </div>
+                    {% endfor %}
+
+                    {# シフト追加リンク #}
+                    {% if day.month == current_month %}
+                        {# 日付をクエリパラメータとしてシフト登録ページへ渡す #}
+                        <a href="{% url 'shifts:add_shift' %}?date={{ day|date:'Y-m-d' }}" style="font-size: 0.7em;">+追加</a>
+                    {% endif %}
+                </td>
+                {% endwith %}
+            {% endfor %}
+        </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

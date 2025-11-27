@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}ログアウト確認{% endblock %}
+
+{% block content %}
+<h2>ログアウト確認</h2>
+
+<p>本当にログアウトしますか？</p>
+
+{# LogoutView へ POSTリクエストを送信し、ログアウト処理を起動する #}
+<form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit">ログアウトする</button>
+</form>
+
+{# キャンセルしてシフトカレンダーに戻るリンク #}
+<p><a href="{% url 'shifts:calendar' %}">キャンセルしてカレンダーに戻る</a></p>
+{% endblock %}
